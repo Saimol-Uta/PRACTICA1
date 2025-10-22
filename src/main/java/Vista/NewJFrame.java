@@ -370,12 +370,32 @@ public class NewJFrame extends javax.swing.JFrame {
         });
 
         jbtnBorrarRegistro.setText("Borrar");
+        jbtnBorrarRegistro.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnBorrarRegistroActionPerformed(evt);
+            }
+        });
 
         jButton8.setText("Limpiar");
+        jButton8.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton8ActionPerformed(evt);
+            }
+        });
 
         jbtnGuardarRegistro.setText("Guardar");
+        jbtnGuardarRegistro.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnGuardarRegistroActionPerformed(evt);
+            }
+        });
 
         jbtnEditarRegistro.setText("Editar");
+        jbtnEditarRegistro.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnEditarRegistroActionPerformed(evt);
+            }
+        });
 
         jScrollPane2.setViewportView(JTProducto);
 
@@ -536,7 +556,7 @@ public class NewJFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_jboxClienteActionPerformed
 
-    private void jbtnGuardarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbtnGuardarClienteActionPerformed
+    private void jbtnGuardarClienteActionPerformed(java.awt.event.ActionEvent evt) {                                                   
         String cedula = Txcedula.getText().trim();
         String nombre = TxNombre.getText().trim();
         System.out.println(cedula + nombre);
@@ -598,6 +618,81 @@ int filaSeleccionada = JTCliente.getSelectedRow();
         }
     }//GEN-LAST:event_jbtnEditarClienteActionPerformed
 
+    private void jbtnGuardarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbtnGuardarRegistroActionPerformed
+       String nombreProducto = JTProducto.getText().trim();
+        String clienteSeleccionado = (String) jboxCliente.getSelectedItem();
+        
+        if (nombreProducto.isEmpty() || clienteSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Por favor complete todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String cedula = clienteSeleccionado.split(" - ")[0];
+        Registro registro = new Registro(0, nombreProducto, cedula);
+        
+        if (registroController.registrarRegistro(registro)) {
+            JOptionPane.showMessageDialog(this, "Registro guardado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            limpiarCamposRegistro();
+            cargarRegistros();
+        } else {
+            JOptionPane.showMessageDialog(this, "Error al guardar registro", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_jbtnGuardarRegistroActionPerformed
+
+    private void jbtnEditarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbtnEditarRegistroActionPerformed
+        int filaSeleccionada = JTRegistro.getSelectedRow();
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this, "Por favor seleccione un registro de la tabla", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String nombreProducto = JTProducto.getText().trim();
+        String clienteSeleccionado = (String) jboxCliente.getSelectedItem();
+        
+        if (nombreProducto.isEmpty() || clienteSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Por favor complete todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        int id = Integer.parseInt(modeloTablaRegistro.getValueAt(filaSeleccionada, 0).toString());
+        String cedula = clienteSeleccionado.split(" - ")[0];
+        Registro registro = new Registro(id, nombreProducto, cedula);
+        
+        if (registroController.editarRegistro(registro)) {
+            JOptionPane.showMessageDialog(this, "Registro editado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            limpiarCamposRegistro();
+            cargarRegistros();
+        } else {
+            JOptionPane.showMessageDialog(this, "Error al editar registro", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_jbtnEditarRegistroActionPerformed
+
+    private void jbtnBorrarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbtnBorrarRegistroActionPerformed
+         int filaSeleccionada = JTRegistro.getSelectedRow();
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this, "Por favor seleccione un registro de la tabla", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        int id = Integer.parseInt(modeloTablaRegistro.getValueAt(filaSeleccionada, 0).toString());
+        int confirmacion = JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar este registro?", "Confirmar", JOptionPane.YES_NO_OPTION);
+        
+        if (confirmacion == JOptionPane.YES_OPTION) {
+            if (registroController.eliminarRegistro(id)) {
+                JOptionPane.showMessageDialog(this, "Registro eliminado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                limpiarCamposRegistro();
+                cargarRegistros();
+            } else {
+                JOptionPane.showMessageDialog(this, "Error al eliminar registro", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_jbtnBorrarRegistroActionPerformed
+
+    private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton8ActionPerformed
+          limpiarCamposRegistro();
+        cargarRegistros();
+    }//GEN-LAST:event_jButton8ActionPerformed
+
 
     private void jbtnBuscarClienteActionPerformed(java.awt.event.ActionEvent evt) {
         String cedula = TxBuscarCliente.getText().trim();
@@ -628,75 +723,9 @@ int filaSeleccionada = JTCliente.getSelectedRow();
         cargarClientes();
     }
 
-    private void jbtnGuardarRegistroActionPerformed(java.awt.event.ActionEvent evt) {
-        String nombreProducto = JTProducto.getText().trim();
-        String clienteSeleccionado = (String) jboxCliente.getSelectedItem();
-        
-        if (nombreProducto.isEmpty() || clienteSeleccionado == null) {
-            JOptionPane.showMessageDialog(this, "Por favor complete todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        String cedula = clienteSeleccionado.split(" - ")[0];
-        Registro registro = new Registro(0, nombreProducto, cedula);
-        
-        if (registroController.registrarRegistro(registro)) {
-            JOptionPane.showMessageDialog(this, "Registro guardado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-            limpiarCamposRegistro();
-            cargarRegistros();
-        } else {
-            JOptionPane.showMessageDialog(this, "Error al guardar registro", "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
 
-    private void jbtnEditarRegistroActionPerformed(java.awt.event.ActionEvent evt) {
-        int filaSeleccionada = JTRegistro.getSelectedRow();
-        if (filaSeleccionada == -1) {
-            JOptionPane.showMessageDialog(this, "Por favor seleccione un registro de la tabla", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        String nombreProducto = JTProducto.getText().trim();
-        String clienteSeleccionado = (String) jboxCliente.getSelectedItem();
-        
-        if (nombreProducto.isEmpty() || clienteSeleccionado == null) {
-            JOptionPane.showMessageDialog(this, "Por favor complete todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        int id = Integer.parseInt(modeloTablaRegistro.getValueAt(filaSeleccionada, 0).toString());
-        String cedula = clienteSeleccionado.split(" - ")[0];
-        Registro registro = new Registro(id, nombreProducto, cedula);
-        
-        if (registroController.editarRegistro(registro)) {
-            JOptionPane.showMessageDialog(this, "Registro editado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-            limpiarCamposRegistro();
-            cargarRegistros();
-        } else {
-            JOptionPane.showMessageDialog(this, "Error al editar registro", "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
 
-    private void jbtnBorrarRegistroActionPerformed(java.awt.event.ActionEvent evt) {
-        int filaSeleccionada = JTRegistro.getSelectedRow();
-        if (filaSeleccionada == -1) {
-            JOptionPane.showMessageDialog(this, "Por favor seleccione un registro de la tabla", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        int id = Integer.parseInt(modeloTablaRegistro.getValueAt(filaSeleccionada, 0).toString());
-        int confirmacion = JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar este registro?", "Confirmar", JOptionPane.YES_NO_OPTION);
-        
-        if (confirmacion == JOptionPane.YES_OPTION) {
-            if (registroController.eliminarRegistro(id)) {
-                JOptionPane.showMessageDialog(this, "Registro eliminado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                limpiarCamposRegistro();
-                cargarRegistros();
-            } else {
-                JOptionPane.showMessageDialog(this, "Error al eliminar registro", "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        }
-    }
+  
 
     private void jbtnBuscarRegistroActionPerformed(java.awt.event.ActionEvent evt) {
         String cedula = TxBuscarRegistro.getText().trim();
@@ -723,10 +752,7 @@ int filaSeleccionada = JTCliente.getSelectedRow();
         }
     }
 
-    private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {
-        limpiarCamposRegistro();
-        cargarRegistros();
-    }
+
 
     /**
      * @param args the command line arguments
