@@ -1,8 +1,19 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
+
 package Vista;
+
+import Cliente.Registro;
+import Cliente.RegistroControler;
+import java.util.ArrayList;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.DefaultListModel;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+
+import Cliente.Estudiante;
+
+
+import Cliente.ClienteCotroller;
 
 /**
  *
@@ -10,13 +21,153 @@ package Vista;
  */
 public class NewJFrame extends javax.swing.JFrame {
 
+    private ClienteCotroller clienteController;
+    private RegistroControler registroController;
+    private DefaultTableModel modeloTablaCliente;
+    private DefaultTableModel modeloTablaRegistro;
+    private DefaultListModel<String> modeloListaCliente;
+    private DefaultListModel<String> modeloListaProducto;
+    
     /**
      * Creates new form NewJFrame
      */
     public NewJFrame() {
         initComponents();
+        clienteController = new ClienteCotroller();
+        registroController = new RegistroControler();
+        inicializarTablas();
+        inicializarListas();
+        cargarDatosIniciales();
     }
 
+    // Métodos auxiliares
+    private void inicializarTablas() {
+        // Configurar tabla de clientes
+        modeloTablaCliente = new DefaultTableModel(
+            new String[]{"Cédula", "Nombre"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        JTCliente.setModel(modeloTablaCliente);
+        
+        // Configurar tabla de registros
+        modeloTablaRegistro = new DefaultTableModel(
+            new String[]{"ID", "Producto", "Cédula Cliente"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        JTRegistro.setModel(modeloTablaRegistro);
+    }
+    
+    private void inicializarListas() {
+        modeloListaCliente = new DefaultListModel<>();
+        jListaCliente.setModel(modeloListaCliente);
+        
+        modeloListaProducto = new DefaultListModel<>();
+        jListaProducto.setModel(modeloListaProducto);
+    }
+    
+    private void cargarDatosIniciales() {
+        cargarClientes();
+        cargarRegistros();
+        cargarComboClientes();
+        configurarEventosTablas();
+    }
+    
+    private void configurarEventosTablas() {
+        // Evento para seleccionar cliente de la tabla
+        JTCliente.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                int fila = JTCliente.getSelectedRow();
+                if (fila != -1) {
+                    Txcedula.setText(modeloTablaCliente.getValueAt(fila, 0).toString());
+                    TxNombre.setText(modeloTablaCliente.getValueAt(fila, 1).toString());
+                }
+            }
+        });
+        
+        // Evento para seleccionar registro de la tabla
+        JTRegistro.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                int fila = JTRegistro.getSelectedRow();
+                if (fila != -1) {
+                    JTProducto.setText(modeloTablaRegistro.getValueAt(fila, 1).toString());
+                    String cedulaCliente = modeloTablaRegistro.getValueAt(fila, 2).toString();
+                    
+                    // Buscar y seleccionar el cliente en el combo
+                    for (int i = 0; i < jboxCliente.getItemCount(); i++) {
+                        if (jboxCliente.getItemAt(i).startsWith(cedulaCliente)) {
+                            jboxCliente.setSelectedIndex(i);
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    private void cargarClientes() {
+        ArrayList<Estudiante> clientes = clienteController.obtenerClientes();
+        modeloTablaCliente.setRowCount(0);
+        modeloListaCliente.clear();
+        
+        if (clientes != null) {
+            for (Estudiante cliente : clientes) {
+                modeloTablaCliente.addRow(new Object[]{
+                    cliente.getCedula(),
+                    cliente.getNombre()
+                });
+                modeloListaCliente.addElement(cliente.getCedula() + " - " + cliente.getNombre());
+            }
+        }
+    }
+    
+    private void cargarRegistros() {
+        ArrayList<Registro> registros = registroController.obtenerRegistros();
+        modeloTablaRegistro.setRowCount(0);
+        modeloListaProducto.clear();
+        
+        if (registros != null) {
+            for (Registro registro : registros) {
+                modeloTablaRegistro.addRow(new Object[]{
+                    registro.getId(),
+                    registro.getNombreProducto(),
+                    registro.getCedula()
+                });
+                modeloListaProducto.addElement(registro.getId() + " - " + registro.getNombreProducto());
+            }
+        }
+    }
+    
+    private void cargarComboClientes() {
+        ArrayList<Estudiante> clientes = clienteController.obtenerClientes();
+        DefaultComboBoxModel<String> modelo = new DefaultComboBoxModel<>();
+        
+        if (clientes != null) {
+            for (Estudiante cliente : clientes) {
+                modelo.addElement(cliente.getCedula() + " - " + cliente.getNombre());
+            }
+        }
+        jboxCliente.setModel(modelo);
+    }
+    
+    private void limpiarCamposCliente() {
+        Txcedula.setText("");
+        TxNombre.setText("");
+        TxBuscarCliente.setText("");
+    }
+    
+    private void limpiarCamposRegistro() {
+        JTProducto.setText("");
+        TxBuscarRegistro.setText("");
+    }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -99,8 +250,18 @@ public class NewJFrame extends javax.swing.JFrame {
         jScrollPane5.setViewportView(TxBuscarCliente);
 
         jbtnGuardarCliente.setText("Guardar");
+        jbtnGuardarCliente.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnGuardarClienteActionPerformed(evt);
+            }
+        });
 
         jbtnEditarCliente.setText("Editar");
+        jbtnEditarCliente.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnEditarClienteActionPerformed(evt);
+            }
+        });
 
         jbtnBuscarCliente.setText("Buscar");
         jbtnBuscarCliente.addActionListener(new java.awt.event.ActionListener() {
@@ -110,8 +271,18 @@ public class NewJFrame extends javax.swing.JFrame {
         });
 
         jbtnBorrarCliente.setText("Borrar");
+        jbtnBorrarCliente.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnBorrarClienteActionPerformed(evt);
+            }
+        });
 
         jButton5.setText("Limpiar");
+        jButton5.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton5ActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -201,12 +372,32 @@ public class NewJFrame extends javax.swing.JFrame {
         jboxCliente.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         jbtnBorrarRegistro.setText("Borrar");
+        jbtnBorrarRegistro.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnBorrarRegistroActionPerformed(evt);
+            }
+        });
 
         jButton8.setText("Limpiar");
+        jButton8.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton8ActionPerformed(evt);
+            }
+        });
 
         jbtnGuardarRegistro.setText("Guardar");
+        jbtnGuardarRegistro.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnGuardarRegistroActionPerformed(evt);
+            }
+        });
 
         jbtnEditarRegistro.setText("Editar");
+        jbtnEditarRegistro.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnEditarRegistroActionPerformed(evt);
+            }
+        });
 
         jScrollPane2.setViewportView(JTProducto);
 
@@ -363,13 +554,196 @@ public class NewJFrame extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jbtnBuscarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbtnBuscarClienteActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jbtnBuscarClienteActionPerformed
+    private void jbtnGuardarClienteActionPerformed(java.awt.event.ActionEvent evt) {
+        String cedula = Txcedula.getText().trim();
+        String nombre = TxNombre.getText().trim();
+        
+        if (cedula.isEmpty() || nombre.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Por favor complete todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        Estudiante cliente = new Estudiante(cedula, nombre);
+        if (clienteController.registrarCliente(cliente)) {
+            JOptionPane.showMessageDialog(this, "Cliente registrado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            limpiarCamposCliente();
+            cargarClientes();
+            cargarComboClientes();
+        } else {
+            JOptionPane.showMessageDialog(this, "Error al registrar cliente", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
 
-    private void jbtnBuscarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbtnBuscarRegistroActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jbtnBuscarRegistroActionPerformed
+    private void jbtnEditarClienteActionPerformed(java.awt.event.ActionEvent evt) {
+        String cedula = Txcedula.getText().trim();
+        String nombre = TxNombre.getText().trim();
+        
+        if (cedula.isEmpty() || nombre.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Por favor complete todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        Estudiante cliente = new Estudiante(cedula, nombre);
+        if (clienteController.editarCliente(cliente)) {
+            JOptionPane.showMessageDialog(this, "Cliente editado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            limpiarCamposCliente();
+            cargarClientes();
+            cargarComboClientes();
+        } else {
+            JOptionPane.showMessageDialog(this, "Error al editar cliente", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void jbtnBorrarClienteActionPerformed(java.awt.event.ActionEvent evt) {
+        int filaSeleccionada = JTCliente.getSelectedRow();
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this, "Por favor seleccione un cliente de la tabla", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String cedula = modeloTablaCliente.getValueAt(filaSeleccionada, 0).toString();
+        int confirmacion = JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar este cliente?", "Confirmar", JOptionPane.YES_NO_OPTION);
+        
+        if (confirmacion == JOptionPane.YES_OPTION) {
+            if (clienteController.eliminarCliente(cedula)) {
+                JOptionPane.showMessageDialog(this, "Cliente eliminado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                limpiarCamposCliente();
+                cargarClientes();
+                cargarComboClientes();
+            } else {
+                JOptionPane.showMessageDialog(this, "Error al eliminar cliente", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void jbtnBuscarClienteActionPerformed(java.awt.event.ActionEvent evt) {
+        String cedula = TxBuscarCliente.getText().trim();
+        
+        if (cedula.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Por favor ingrese una cédula", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        ArrayList<Estudiante> clientes = clienteController.buscarClientes(cedula);
+        modeloTablaCliente.setRowCount(0);
+        
+        if (clientes != null && !clientes.isEmpty()) {
+            for (Estudiante cliente : clientes) {
+                modeloTablaCliente.addRow(new Object[]{
+                    cliente.getCedula(),
+                    cliente.getNombre()
+                });
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "No se encontraron clientes", "Información", JOptionPane.INFORMATION_MESSAGE);
+            cargarClientes();
+        }
+    }
+
+    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {
+        limpiarCamposCliente();
+        cargarClientes();
+    }
+
+    private void jbtnGuardarRegistroActionPerformed(java.awt.event.ActionEvent evt) {
+        String nombreProducto = JTProducto.getText().trim();
+        String clienteSeleccionado = (String) jboxCliente.getSelectedItem();
+        
+        if (nombreProducto.isEmpty() || clienteSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Por favor complete todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String cedula = clienteSeleccionado.split(" - ")[0];
+        Registro registro = new Registro(0, nombreProducto, cedula);
+        
+        if (registroController.registrarRegistro(registro)) {
+            JOptionPane.showMessageDialog(this, "Registro guardado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            limpiarCamposRegistro();
+            cargarRegistros();
+        } else {
+            JOptionPane.showMessageDialog(this, "Error al guardar registro", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void jbtnEditarRegistroActionPerformed(java.awt.event.ActionEvent evt) {
+        int filaSeleccionada = JTRegistro.getSelectedRow();
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this, "Por favor seleccione un registro de la tabla", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        String nombreProducto = JTProducto.getText().trim();
+        String clienteSeleccionado = (String) jboxCliente.getSelectedItem();
+        
+        if (nombreProducto.isEmpty() || clienteSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Por favor complete todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        int id = Integer.parseInt(modeloTablaRegistro.getValueAt(filaSeleccionada, 0).toString());
+        String cedula = clienteSeleccionado.split(" - ")[0];
+        Registro registro = new Registro(id, nombreProducto, cedula);
+        
+        if (registroController.editarRegistro(registro)) {
+            JOptionPane.showMessageDialog(this, "Registro editado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            limpiarCamposRegistro();
+            cargarRegistros();
+        } else {
+            JOptionPane.showMessageDialog(this, "Error al editar registro", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void jbtnBorrarRegistroActionPerformed(java.awt.event.ActionEvent evt) {
+        int filaSeleccionada = JTRegistro.getSelectedRow();
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this, "Por favor seleccione un registro de la tabla", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        int id = Integer.parseInt(modeloTablaRegistro.getValueAt(filaSeleccionada, 0).toString());
+        int confirmacion = JOptionPane.showConfirmDialog(this, "¿Está seguro de eliminar este registro?", "Confirmar", JOptionPane.YES_NO_OPTION);
+        
+        if (confirmacion == JOptionPane.YES_OPTION) {
+            if (registroController.eliminarRegistro(id)) {
+                JOptionPane.showMessageDialog(this, "Registro eliminado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                limpiarCamposRegistro();
+                cargarRegistros();
+            } else {
+                JOptionPane.showMessageDialog(this, "Error al eliminar registro", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void jbtnBuscarRegistroActionPerformed(java.awt.event.ActionEvent evt) {
+        String cedula = TxBuscarRegistro.getText().trim();
+        
+        if (cedula.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Por favor ingrese una cédula", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        ArrayList<Registro> registros = registroController.buscarRegistros(cedula);
+        modeloTablaRegistro.setRowCount(0);
+        
+        if (registros != null && !registros.isEmpty()) {
+            for (Registro registro : registros) {
+                modeloTablaRegistro.addRow(new Object[]{
+                    registro.getId(),
+                    registro.getNombreProducto(),
+                    registro.getCedula()
+                });
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "No se encontraron registros", "Información", JOptionPane.INFORMATION_MESSAGE);
+            cargarRegistros();
+        }
+    }
+
+    private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {
+        limpiarCamposRegistro();
+        cargarRegistros();
+    }
 
     /**
      * @param args the command line arguments

@@ -10,26 +10,22 @@ package Cliente;
  */
 public class Estudiante {
        
-    private String cedula;
+    private String Cedula;
     private String Nombre;
-    private String Apellido;
-    private String Dirrecion;
-    private String Telefono;
 
-    public Estudiante(String cedula, String Nombre, String Apellido, String Dirrecion, String Telefono) {
-        this.cedula = cedula;
+
+    public Estudiante(String cedula, String Nombre) {
+        this.Cedula = cedula;
         this.Nombre = Nombre;
-        this.Apellido = Apellido;
-        this.Dirrecion = Dirrecion;
-        this.Telefono = Telefono;
+
     }
 
     public String getCedula() {
-        return cedula;
+        return Cedula;
     }
 
     public void setCedula(String cedula) {
-        this.cedula = cedula;
+        this.Cedula = cedula;
     }
 
     public String getNombre() {
@@ -40,30 +36,8 @@ public class Estudiante {
         this.Nombre = Nombre;
     }
 
-    public String getApellido() {
-        return Apellido;
-    }
 
-    public void setApellido(String Apellido) {
-        this.Apellido = Apellido;
-    }
 
-    public String getDirrecion() {
-        return Dirrecion;
-    }
 
-    public void setDirrecion(String Dirrecion) {
-        this.Dirrecion = Dirrecion;
-    }
-
-    public String getTelefono() {
-        return Telefono;
-    }
-
-    public void setTelefono(String Telefono) {
-        this.Telefono = Telefono;
-    }
-
-    
     
 }
