@@ -60,6 +60,7 @@ public class ClienteCotroller {
 
     public boolean registrarCliente(Estudiante clienteObj) {
         String parametros = construirParametros(clienteObj);
+        System.out.println("Parámetros POST: " + parametros);
         try {
             // Construir la petición POST
             HttpRequest peticionPost = HttpRequest.newBuilder()
@@ -72,17 +73,21 @@ public class ClienteCotroller {
             // 2. almacenar la respuesta
             HttpResponse<String> respuesta = cliente.send(peticionPost,
                     BodyHandlers.ofString());
+            System.out.println("Código de respuesta POST: " + respuesta.statusCode());
+            System.out.println("Cuerpo de respuesta POST: " + respuesta.body());
             if (respuesta.statusCode() == 200) {
                 return true;
             }
         } catch (Exception e) {
-            System.out.println(e);
+            System.out.println("Error en registrarCliente: " + e.getMessage());
+            e.printStackTrace();
         }
         return false;
     }
 
     public boolean eliminarCliente(String cedula) {
         String urlBorrar = construirConsulta("Cedula=" + cedula);
+        System.out.println("URL DELETE: " + urlBorrar);
         try {
             // 1. Construir la petición DELETE
             HttpRequest peticionDelete = HttpRequest.newBuilder()
@@ -93,18 +98,22 @@ public class ClienteCotroller {
             // 3. Almacenar la respuesta
             HttpResponse<String> respuesta = cliente.send(peticionDelete,
                     BodyHandlers.ofString());
+            System.out.println("Código de respuesta DELETE: " + respuesta.statusCode());
+            System.out.println("Cuerpo de respuesta DELETE: " + respuesta.body());
             // 4. Programar utilizando la respuesta
             if (respuesta.statusCode() == 200) {
                 return true;
             }
         } catch (Exception e) {
-            System.out.println(e);
+            System.out.println("Error en eliminarCliente: " + e.getMessage());
+            e.printStackTrace();
         }
         return false;
     }
 
     public boolean editarCliente(Estudiante clienteObj) {
         String urlEditar = construirConsulta(construirParametros(clienteObj));
+        System.out.println("URL PUT: " + urlEditar);
         try {
             // 1. Construir la petición PUT
             HttpRequest peticionPut = HttpRequest.newBuilder()
@@ -115,12 +124,15 @@ public class ClienteCotroller {
             // 3. Almacenar la respuesta
             HttpResponse<String> respuesta = cliente.send(peticionPut,
                     BodyHandlers.ofString());
+            System.out.println("Código de respuesta PUT: " + respuesta.statusCode());
+            System.out.println("Cuerpo de respuesta PUT: " + respuesta.body());
             // 4. Programar utilizando la respuesta
             if (respuesta.statusCode() == 200) {
                 return true;
             }
         } catch (Exception e) {
-            System.out.println(e);
+            System.out.println("Error en editarCliente: " + e.getMessage());
+            e.printStackTrace();
         }
         return false;
     }
@@ -161,7 +173,7 @@ public class ClienteCotroller {
     }
 
     public String construirParametros(Estudiante clienteObj) {
-        return "cedula=" + clienteObj.getCedula()
-                + "&nombre=" + clienteObj.getNombre();
+        return "Cedula=" + clienteObj.getCedula()
+                + "&Nombre=" + clienteObj.getNombre();
     }
 }

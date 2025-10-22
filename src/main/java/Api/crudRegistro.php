@@ -24,13 +24,13 @@ class CrudRegistro
         $connect = new Conexion();
         $conectat = $connect->connect();
         // Obtener registros por cédula de cliente (todos los registros asociados)
-        if (!isset($_GET['cedula'])) {
+        if (!isset($_GET['Cedula'])) {
             http_response_code(400);
-            echo json_encode(["error" => "Falta el parámetro 'cedula'"]);
+            echo json_encode(["error" => "Falta el parámetro 'Cedula'"]);
             return;
         }
 
-        $cedula = $_GET['cedula'];
+        $cedula = $_GET['Cedula'];
         $sql = "SELECT r.ID, r.nombreProducto, r.Cedula, c.Nombre AS NombreCliente
                 FROM Registro r
                 LEFT JOIN Cliente c ON r.Cedula = c.Cedula
@@ -48,9 +48,9 @@ class CrudRegistro
         $connect = new Conexion();
         $conectat = $connect->connect();
         // Insertar un nuevo registro en la tabla Registro
-        // Se aceptan datos por POST: nombreProducto, cedula (opcional)
+        // Se aceptan datos por POST: nombreProducto, Cedula (opcional)
         $nombreProducto = isset($_POST['nombreProducto']) ? trim($_POST['nombreProducto']) : null;
-        $cedula = isset($_POST['cedula']) && $_POST['cedula'] !== '' ? $_POST['cedula'] : null;
+        $cedula = isset($_POST['Cedula']) && $_POST['Cedula'] !== '' ? $_POST['Cedula'] : null;
 
         if (!$nombreProducto) {
             http_response_code(400);
@@ -75,17 +75,17 @@ class CrudRegistro
         $conectat = $connect->connect();
 
         // Actualizar un registro de Registro por ID
-        // Se espera ID por GET y datos por POST (o _PUT emulado)
-        if (!isset($_GET['id'])) {
+        // Se espera ID por GET y datos por GET (PUT)
+        if (!isset($_GET['ID'])) {
             http_response_code(400);
-            echo json_encode(["error" => "Falta el parámetro 'id'"]);
+            echo json_encode(["error" => "Falta el parámetro 'ID'"]);
             return;
         }
 
-        $id = (int)$_GET['id'];
-        // permitir campos opcionales
-        $nombreProducto = isset($_POST['nombreProducto']) ? trim($_POST['nombreProducto']) : null;
-        $cedula = isset($_POST['cedula']) && $_POST['cedula'] !== '' ? $_POST['cedula'] : null;
+        $id = (int)$_GET['ID'];
+        // permitir campos opcionales por GET
+        $nombreProducto = isset($_GET['nombreProducto']) ? trim($_GET['nombreProducto']) : null;
+        $cedula = isset($_GET['Cedula']) && $_GET['Cedula'] !== '' ? $_GET['Cedula'] : null;
 
         // construir dinámicamente la consulta según los campos proporcionados
         $fields = [];
@@ -122,17 +122,17 @@ class CrudRegistro
         $conectat = $connect->connect();
 
         // se obtienen los datos enviados por DELETE
-        // OBTENEMOS LA cEDULA POR LA URL
+        // OBTENEMOS EL ID POR LA URL
         // EL Get es para obtener los datos de la URL
-        // ejemplo: api.php?cedula=123456         
+        // ejemplo: api.php?ID=123         
         // Eliminar un registro de Registro por ID
-        if (!isset($_GET['id'])) {
+        if (!isset($_GET['ID'])) {
             http_response_code(400);
-            echo json_encode(["error" => "Falta el parámetro 'id'"]);
+            echo json_encode(["error" => "Falta el parámetro 'ID'"]);
             return;
         }
 
-        $id = (int)$_GET['id'];
+        $id = (int)$_GET['ID'];
         $sql = "DELETE FROM Registro WHERE ID = :id";
         $stmt = $conectat->prepare($sql);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);

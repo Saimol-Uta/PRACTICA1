@@ -250,8 +250,18 @@ public class NewJFrame extends javax.swing.JFrame {
         jScrollPane5.setViewportView(TxBuscarCliente);
 
         jbtnGuardarCliente.setText("Guardar");
+        jbtnGuardarCliente.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnGuardarClienteActionPerformed(evt);
+            }
+        });
 
         jbtnEditarCliente.setText("Editar");
+        jbtnEditarCliente.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnEditarClienteActionPerformed(evt);
+            }
+        });
 
         jbtnBuscarCliente.setText("Buscar");
         jbtnBuscarCliente.addActionListener(new java.awt.event.ActionListener() {
@@ -261,6 +271,11 @@ public class NewJFrame extends javax.swing.JFrame {
         });
 
         jbtnBorrarCliente.setText("Borrar");
+        jbtnBorrarCliente.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jbtnBorrarClienteActionPerformed(evt);
+            }
+        });
 
         jButton5.setText("Limpiar");
 
@@ -521,10 +536,10 @@ public class NewJFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_jboxClienteActionPerformed
 
-    private void jbtnGuardarClienteActionPerformed(java.awt.event.ActionEvent evt) {
+    private void jbtnGuardarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbtnGuardarClienteActionPerformed
         String cedula = Txcedula.getText().trim();
         String nombre = TxNombre.getText().trim();
-        
+        System.out.println(cedula + nombre);
         if (cedula.isEmpty() || nombre.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Por favor complete todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
             return;
@@ -541,28 +556,8 @@ public class NewJFrame extends javax.swing.JFrame {
         }
     }
 
-    private void jbtnEditarClienteActionPerformed(java.awt.event.ActionEvent evt) {
-        String cedula = Txcedula.getText().trim();
-        String nombre = TxNombre.getText().trim();
-        
-        if (cedula.isEmpty() || nombre.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Por favor complete todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        Estudiante cliente = new Estudiante(cedula, nombre);
-        if (clienteController.editarCliente(cliente)) {
-            JOptionPane.showMessageDialog(this, "Cliente editado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-            limpiarCamposCliente();
-            cargarClientes();
-            cargarComboClientes();
-        } else {
-            JOptionPane.showMessageDialog(this, "Error al editar cliente", "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void jbtnBorrarClienteActionPerformed(java.awt.event.ActionEvent evt) {
-        int filaSeleccionada = JTCliente.getSelectedRow();
+    private void jbtnBorrarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbtnBorrarClienteActionPerformed
+int filaSeleccionada = JTCliente.getSelectedRow();
         if (filaSeleccionada == -1) {
             JOptionPane.showMessageDialog(this, "Por favor seleccione un cliente de la tabla", "Error", JOptionPane.ERROR_MESSAGE);
             return;
@@ -581,7 +576,28 @@ public class NewJFrame extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "Error al eliminar cliente", "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
-    }
+    }//GEN-LAST:event_jbtnBorrarClienteActionPerformed
+
+    private void jbtnEditarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbtnEditarClienteActionPerformed
+        String cedula = Txcedula.getText().trim();
+        String nombre = TxNombre.getText().trim();
+        
+        if (cedula.isEmpty() || nombre.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Por favor complete todos los campos", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        Estudiante cliente = new Estudiante(cedula, nombre);
+        if (clienteController.editarCliente(cliente)) {
+            JOptionPane.showMessageDialog(this, "Cliente editado exitosamente", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            limpiarCamposCliente();
+            cargarClientes();
+            cargarComboClientes();
+        } else {
+            JOptionPane.showMessageDialog(this, "Error al editar cliente", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_jbtnEditarClienteActionPerformed
+
 
     private void jbtnBuscarClienteActionPerformed(java.awt.event.ActionEvent evt) {
         String cedula = TxBuscarCliente.getText().trim();

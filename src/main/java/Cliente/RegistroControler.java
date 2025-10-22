@@ -59,6 +59,7 @@ public class RegistroControler {
 
     public boolean registrarRegistro(Registro registro) {
         String parametros = construirParametros(registro);
+        System.out.println("Parámetros POST Registro: " + parametros);
         try {
             // Construir la petición POST
             HttpRequest peticionPost = HttpRequest.newBuilder()
@@ -71,17 +72,21 @@ public class RegistroControler {
             // 2. almacenar la respuesta
             HttpResponse<String> respuesta = cliente.send(peticionPost,
                     BodyHandlers.ofString());
+            System.out.println("Código de respuesta POST Registro: " + respuesta.statusCode());
+            System.out.println("Cuerpo de respuesta POST Registro: " + respuesta.body());
             if (respuesta.statusCode() == 200) {
                 return true;
             }
         } catch (Exception e) {
-            System.out.println(e);
+            System.out.println("Error en registrarRegistro: " + e.getMessage());
+            e.printStackTrace();
         }
         return false;
     }
 
     public boolean eliminarRegistro(int id) {
         String urlBorrar = construirConsulta("ID=" + id);
+        System.out.println("URL DELETE Registro: " + urlBorrar);
         try {
             // 1. Construir la petición DELETE
             HttpRequest peticionDelete = HttpRequest.newBuilder()
@@ -92,18 +97,22 @@ public class RegistroControler {
             // 3. Almacenar la respuesta
             HttpResponse<String> respuesta = cliente.send(peticionDelete,
                     BodyHandlers.ofString());
+            System.out.println("Código de respuesta DELETE Registro: " + respuesta.statusCode());
+            System.out.println("Cuerpo de respuesta DELETE Registro: " + respuesta.body());
             // 4. Programar utilizando la respuesta
             if (respuesta.statusCode() == 200) {
                 return true;
             }
         } catch (Exception e) {
-            System.out.println(e);
+            System.out.println("Error en eliminarRegistro: " + e.getMessage());
+            e.printStackTrace();
         }
         return false;
     }
 
     public boolean editarRegistro(Registro registro) {
         String urlEditar = construirConsulta(construirParametros(registro));
+        System.out.println("URL PUT Registro: " + urlEditar);
         try {
             // 1. Construir la petición PUT
             HttpRequest peticionPut = HttpRequest.newBuilder()
@@ -114,12 +123,15 @@ public class RegistroControler {
             // 3. Almacenar la respuesta
             HttpResponse<String> respuesta = cliente.send(peticionPut,
                     BodyHandlers.ofString());
+            System.out.println("Código de respuesta PUT Registro: " + respuesta.statusCode());
+            System.out.println("Cuerpo de respuesta PUT Registro: " + respuesta.body());
             // 4. Programar utilizando la respuesta
             if (respuesta.statusCode() == 200) {
                 return true;
             }
         } catch (Exception e) {
-            System.out.println(e);
+            System.out.println("Error en editarRegistro: " + e.getMessage());
+            e.printStackTrace();
         }
         return false;
     }

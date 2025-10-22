@@ -17,18 +17,18 @@ public class Registro {
     public Registro() {
     }
 
-    public Registro(int id, String nombreProducto, String cedula) {
-        this.ID = id;
+    public Registro(int ID, String nombreProducto, String Cedula) {
+        this.ID = ID;
         this.nombreProducto = nombreProducto;
-        this.Cedula = cedula;
+        this.Cedula = Cedula;
     }
 
     public int getId() {
         return ID;
     }
 
-    public void setId(int id) {
-        this.ID = id;
+    public void setId(int ID) {
+        this.ID = ID;
     }
 
     public String getNombreProducto() {
@@ -43,7 +43,7 @@ public class Registro {
         return Cedula;
     }
 
-    public void setCedula(String cedula) {
-        this.Cedula = cedula;
+    public void setCedula(String Cedula) {
+        this.Cedula = Cedula;
     }
 }

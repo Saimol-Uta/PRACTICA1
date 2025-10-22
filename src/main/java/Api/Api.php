@@ -6,7 +6,7 @@ $opc = $_SERVER["REQUEST_METHOD"];
 
 switch ($opc) {
     case 'GET':
-        if (isset($_GET['cedula'])) {
+        if (isset($_GET['Cedula'])) {
             Crud::selectCed();
         } else {
             Crud::select();

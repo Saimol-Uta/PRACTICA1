@@ -13,19 +13,20 @@ public class Estudiante {
     private String Cedula;
     private String Nombre;
 
+    public Estudiante() {
+    }
 
-    public Estudiante(String cedula, String Nombre) {
-        this.Cedula = cedula;
+    public Estudiante(String Cedula, String Nombre) {
+        this.Cedula = Cedula;
         this.Nombre = Nombre;
-
     }
 
     public String getCedula() {
         return Cedula;
     }
 
-    public void setCedula(String cedula) {
-        this.Cedula = cedula;
+    public void setCedula(String Cedula) {
+        this.Cedula = Cedula;
     }
 
     public String getNombre() {

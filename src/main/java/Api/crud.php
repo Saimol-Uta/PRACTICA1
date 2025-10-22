@@ -9,7 +9,7 @@ class CRUD
         $connect = new Conexion();
         $conectat = $connect->connect();
         //se crea la consulta
-        $sqlSelect = "SELECT * FROM CLIENTE";
+        $sqlSelect = "SELECT * FROM Cliente";
         //preparar la consulta
         //el prepare es para evitar inyecciones SQL porque
         //si se pone directamente en el execute puede ser peligroso 
@@ -18,7 +18,7 @@ class CRUD
         $result->execute();
         //fetchAll obtiene todos los registros
         // PDO::FETCH_ASSOC obtiene solo los nombres de las columnas
-        // ejemplo: array("CEDULA"=>"123456","NOMBRE"=>"Juan")
+        // ejemplo: array("Cedula"=>"123456","Nombre"=>"Juan")
         $data = $result->fetchAll(PDO::FETCH_ASSOC);
   
         echo json_encode($data);
@@ -30,16 +30,17 @@ class CRUD
         $conectat = $connect->connect();
 
         // Validar parámetro requerido
-        if (!isset($_GET['cedula'])) {
+        if (!isset($_GET['Cedula'])) {
             http_response_code(400);
-            echo json_encode(["error" => "Falta el parámetro 'cedula'"]);
+            echo json_encode(["error" => "Falta el parámetro 'Cedula'"]);
             return;
         }
 
-        $cedula = $_GET['cedula'];
+        $cedula = $_GET['Cedula'];
         // Se crea la consulta para buscar por cédula
-        $sqlSelect = "SELECT * FROM ESTUDIANTES WHERE CEDULA='$cedula'";
+        $sqlSelect = "SELECT * FROM Cliente WHERE Cedula = :cedula";
         $result = $conectat->prepare($sqlSelect);
+        $result->bindParam(':cedula', $cedula);
         $result->execute();
         $data = $result->fetchAll(PDO::FETCH_ASSOC);
 
@@ -53,12 +54,20 @@ class CRUD
 
         // se obtienen los datos enviados por POST esto se puede
         // cambiar por los datos que se quieran enviar
-        // en este caso se envían los datos del estudiante
-        $cedula = $_POST['cedula'];
-        $nombre = $_POST['nombre'];
+        // en este caso se envían los datos del cliente
+        if (!isset($_POST['Cedula']) || !isset($_POST['Nombre'])) {
+            http_response_code(400);
+            echo json_encode(["error" => "Faltan parámetros requeridos"]);
+            return;
+        }
+
+        $cedula = $_POST['Cedula'];
+        $nombre = $_POST['Nombre'];
         // se crea la consulta
-        $sqlInsert = "INSERT INTO cliente (CEDULA, NOMBRE) VALUES ('$cedula' ,'$nombre')";
+        $sqlInsert = "INSERT INTO Cliente (Cedula, Nombre) VALUES (:cedula, :nombre)";
         $resultado = $conectat->prepare($sqlInsert);
+        $resultado->bindParam(':cedula', $cedula);
+        $resultado->bindParam(':nombre', $nombre);
         $resultado->execute();
         $data = "Insertado";
         echo json_encode($data);
@@ -70,15 +79,23 @@ class CRUD
         $conectat = $connect->connect();
 
         // se obtienen los datos enviados por PUT
-        // OBTENEMOS LA cEDULA POR LA URL
+        // OBTENEMOS LA CEDULA POR LA URL
         // EL Get es para obtener los datos de la URL
-        // ejemplo: api.php?cedula=123456         
-        $cedula = $_GET['cedula'];
-        $nombre = $_GET['nombre'];
+        // ejemplo: api.php?Cedula=123456&Nombre=Juan
+        if (!isset($_GET['Cedula']) || !isset($_GET['Nombre'])) {
+            http_response_code(400);
+            echo json_encode(["error" => "Faltan parámetros requeridos"]);
+            return;
+        }
+        
+        $cedula = $_GET['Cedula'];
+        $nombre = $_GET['Nombre'];
 
-        // se crea la consulta
-        $sqlUpdate = "UPDATE ESTUDIANTES SET NOMBRE='$nombre'";
+        // se crea la consulta con WHERE para actualizar solo el registro específico
+        $sqlUpdate = "UPDATE Cliente SET Nombre = :nombre WHERE Cedula = :cedula";
         $resultado = $conectat->prepare($sqlUpdate);
+        $resultado->bindParam(':nombre', $nombre);
+        $resultado->bindParam(':cedula', $cedula);
         $resultado->execute();
         $data = "Actualizado";
         echo json_encode($data);
@@ -90,19 +107,20 @@ class CRUD
         $conectat = $connect->connect();
 
         // se obtienen los datos enviados por DELETE
-        // OBTENEMOS LA cEDULA POR LA URL
+        // OBTENEMOS LA CEDULA POR LA URL
         // EL Get es para obtener los datos de la URL
-        // ejemplo: api.php?cedula=123456         
-        if (isset($_GET['cedula'])) {
-            $cedula = $_GET['cedula'];
-        } else {
+        // ejemplo: api.php?Cedula=123456         
+        if (!isset($_GET['Cedula'])) {
             http_response_code(400);
-            echo json_encode(["error" => "Falta el parámetro 'cedula'"]);
+            echo json_encode(["error" => "Falta el parámetro 'Cedula'"]);
             return;
         }
+        
+        $cedula = $_GET['Cedula'];
         // se crea la consulta
-        $sqlDelete = "DELETE FROM ESTUDIANTES WHERE CEDULA='$cedula'";
+        $sqlDelete = "DELETE FROM Cliente WHERE Cedula = :cedula";
         $resultado = $conectat->prepare($sqlDelete);
+        $resultado->bindParam(':cedula', $cedula);
         $resultado->execute();
         $data = "Eliminado";
         echo json_encode($data);
