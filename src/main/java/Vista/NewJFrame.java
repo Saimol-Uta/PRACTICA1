@@ -250,18 +250,8 @@ public class NewJFrame extends javax.swing.JFrame {
         jScrollPane5.setViewportView(TxBuscarCliente);
 
         jbtnGuardarCliente.setText("Guardar");
-        jbtnGuardarCliente.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jbtnGuardarClienteActionPerformed(evt);
-            }
-        });
 
         jbtnEditarCliente.setText("Editar");
-        jbtnEditarCliente.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jbtnEditarClienteActionPerformed(evt);
-            }
-        });
 
         jbtnBuscarCliente.setText("Buscar");
         jbtnBuscarCliente.addActionListener(new java.awt.event.ActionListener() {
@@ -271,18 +261,8 @@ public class NewJFrame extends javax.swing.JFrame {
         });
 
         jbtnBorrarCliente.setText("Borrar");
-        jbtnBorrarCliente.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jbtnBorrarClienteActionPerformed(evt);
-            }
-        });
 
         jButton5.setText("Limpiar");
-        jButton5.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton5ActionPerformed(evt);
-            }
-        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -343,9 +323,7 @@ public class NewJFrame extends javax.swing.JFrame {
                         .addComponent(jButton5))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addGap(6, 6, 6)
-                                .addComponent(jLabel2))
+                            .addComponent(jLabel2)
                             .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(18, 18, 18)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -370,34 +348,19 @@ public class NewJFrame extends javax.swing.JFrame {
         jLabel7.setText("Producto:");
 
         jboxCliente.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        jboxCliente.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jboxClienteActionPerformed(evt);
+            }
+        });
 
         jbtnBorrarRegistro.setText("Borrar");
-        jbtnBorrarRegistro.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jbtnBorrarRegistroActionPerformed(evt);
-            }
-        });
 
         jButton8.setText("Limpiar");
-        jButton8.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton8ActionPerformed(evt);
-            }
-        });
 
         jbtnGuardarRegistro.setText("Guardar");
-        jbtnGuardarRegistro.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jbtnGuardarRegistroActionPerformed(evt);
-            }
-        });
 
         jbtnEditarRegistro.setText("Editar");
-        jbtnEditarRegistro.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jbtnEditarRegistroActionPerformed(evt);
-            }
-        });
 
         jScrollPane2.setViewportView(JTProducto);
 
@@ -553,6 +516,10 @@ public class NewJFrame extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jboxClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jboxClienteActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jboxClienteActionPerformed
 
     private void jbtnGuardarClienteActionPerformed(java.awt.event.ActionEvent evt) {
         String cedula = Txcedula.getText().trim();
